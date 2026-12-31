@@ -571,8 +571,14 @@ export default function Home() {
     if (currentQuestion > 0) {
       setCurrentQuestion(prev => prev - 1)
       const questionKey = `${currentScreen}-${currentQuestion - 1}`
-      setShowAnswer(answeredQuestions.has(questionKey))
-      setIsCorrect(null)
+      const prevQ = currentQuiz[currentQuestion - 1]
+      const prevAnswered = answeredQuestions.has(questionKey)
+      setShowAnswer(prevAnswered)
+      setIsCorrect(
+        prevAnswered && selectedAnswers[questionKey] !== undefined
+          ? selectedAnswers[questionKey] === prevQ.correctAnswer
+          : null
+      )
     }
   }
 
@@ -608,7 +614,7 @@ export default function Home() {
       : (quizMode === 'all' ? 'All Questions' : quizMode === 'part1' ? 'Part 1' : 'Part 2')
 
     if (language === 'ar') {
-      let text = `🎓 *نتيجة امتحان Community Nutrition*\n\n` +
+      let text = `🎓 *نتيجة ${t.quizTitle}*\n\n` +
         `📚 *الوضع:* ${modeText}\n` +
         `${gradeEmoji} *النتيجة:* ${totalScore}/${totalQuestions} (${percentage}%)\n`
       
@@ -623,7 +629,7 @@ export default function Home() {
 
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank')
     } else {
-      let text = `🎓 *Community Nutrition Quiz Result*\n\n` +
+      let text = `🎓 *${t.quizTitle} Result*\n\n` +
         `📚 *Mode:* ${modeText}\n` +
         `${gradeEmoji} *Score:* ${totalScore}/${totalQuestions} (${percentage}%)\n`
       
@@ -925,12 +931,6 @@ export default function Home() {
                           <span className="text-xs px-2 py-1 rounded-full font-medium" style={{ background: `${colors.accent}15`, color: colors.accent }}>
                             ✓ {t.multipleChoice}
                           </span>
-                          <span className="text-xs px-2 py-1 rounded-full font-medium" style={{ background: `${colors.accent}15`, color: colors.accent }}>
-                            ✓ {t.trueFalse}
-                          </span>
-                          <span className="text-xs px-2 py-1 rounded-full font-medium" style={{ background: `${colors.accent}15`, color: colors.accent }}>
-                            ✓ {t.fillBlank}
-                          </span>
                         </div>
                       </div>
                     </div>
@@ -984,19 +984,7 @@ export default function Home() {
                         
                         <div className="flex flex-wrap gap-2">
                           <span className="text-xs px-2 py-1 rounded-full font-medium" style={{ background: `${colors.gold}15`, color: colors.gold }}>
-                            ✓ {t.multipleChoice}
-                          </span>
-                          <span className="text-xs px-2 py-1 rounded-full font-medium" style={{ background: `${colors.gold}15`, color: colors.gold }}>
                             ✓ {t.trueFalse}
-                          </span>
-                          <span className="text-xs px-2 py-1 rounded-full font-medium" style={{ background: `${colors.gold}15`, color: colors.gold }}>
-                            ✓ {t.fillBlank}
-                          </span>
-                          <span className="text-xs px-2 py-1 rounded-full font-medium" style={{ background: `${colors.gold}15`, color: colors.gold }}>
-                            ✓ {t.imageQuestions}
-                          </span>
-                          <span className="text-xs px-2 py-1 rounded-full font-medium" style={{ background: `${colors.gold}15`, color: colors.gold }}>
-                            ✓ {t.matching}
                           </span>
                         </div>
                       </div>
