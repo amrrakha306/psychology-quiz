@@ -7,14 +7,14 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className = '', variant = 'default', ...props }, ref) => {
     const variants = {
-      default: 'bg-stone-800 text-white hover:bg-stone-700',
-      outline: 'border border-stone-300 bg-transparent hover:bg-stone-100',
-      ghost: 'bg-transparent hover:bg-stone-100',
+      default: '',
+      outline: '',
+      ghost: '',
     }
     return (
       <button
         ref={ref}
-        className={`inline-flex items-center justify-center transition-colors focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 ${variants[variant]} ${className}`}
+        className={`inline-flex items-center justify-center focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50 ${variants[variant]} ${className}`}
         {...props}
       />
     )
