@@ -31,6 +31,8 @@ jobs:
         run: |
           find out -name '*.html' -type f -exec sed -i 's|src="/group-image.jpg"|src="/psychology-quiz/group-image.jpg"|g' {} +
       - uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out
