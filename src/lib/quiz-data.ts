@@ -5,7 +5,7 @@ export interface Question {
   id: number
   question: string
   questionAr: string
-  type: 'multiple-choice' | 'true-false' | 'image' | 'fill-blank' | 'matching'
+  type: 'multiple-choice' | 'true-false' | 'image' | 'fill-blank' | 'matching' | 'essay'
   options: string[]
   optionsAr: string[]
   correctAnswer: number
