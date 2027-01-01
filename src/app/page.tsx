@@ -32,9 +32,10 @@ import {
 } from 'lucide-react'
 import { quizPart1, quizPart2 } from '@/lib/quiz-data'
 import { quizExtraPart1, quizExtraPart2 } from '@/lib/quiz-data-extra'
+import { quizExtraPart3 } from '@/lib/quiz-data-essay'
 
-type Screen = 'cover' | 'part1' | 'part2' | 'extra1' | 'extra2' | 'all' | 'results'
-type QuizMode = 'all' | 'part1' | 'part2' | 'extra1' | 'extra2'
+type Screen = 'cover' | 'part1' | 'part2' | 'extra1' | 'extra2' | 'extra3' | 'all' | 'results'
+type QuizMode = 'all' | 'part1' | 'part2' | 'extra1' | 'extra2' | 'extra3'
 type Language = 'ar' | 'en'
 
 // ═══════════════════════════════════════════════════════════════
@@ -88,6 +89,12 @@ const translations = {
     comprehensiveExam: 'امتحان شامل',
     part1Title: 'الجزء الأول: اختيار من متعدد',
     part2Title: 'الجزء التاني: صح وغلط',
+    extra3Title: 'على الله حكايتنا (فاينال السايكولوجى)',
+    extra3Desc: 'أسئلة مقالية',
+    extra3Topics: 'أسئلة مقالية من ملف الامتحان، مع الإجابة النموذجية',
+    essayType: 'مقالي',
+    showModelAnswer: 'إظهار الإجابة النموذجية',
+    modeExtra3: 'على الله حكايتنا (فاينال السايكولوجى) - مقالية',
     extra1Title: 'على الله حكايتنا (فاينال السايكولوجى)',
     extra1Desc: 'اختيار من متعدد',
     extra1Topics: 'أسئلة اختيار من متعدد من ملف الامتحان',
@@ -146,6 +153,12 @@ const translations = {
     comprehensiveExam: 'Comprehensive Exam',
     part1Title: 'Part 1: Multiple Choice',
     part2Title: 'Part 2: True / False',
+    extra3Title: 'على الله حكايتنا (فاينال السايكولوجى)',
+    extra3Desc: 'Essay Questions',
+    extra3Topics: 'Essay questions from the exam file, with the model answer',
+    essayType: 'Essay',
+    showModelAnswer: 'Show model answer',
+    modeExtra3: 'على الله حكايتنا (فاينال السايكولوجى) - Essays',
     extra1Title: 'على الله حكايتنا (فاينال السايكولوجى)',
     extra1Desc: 'Multiple Choice',
     extra1Topics: 'Multiple choice questions from the exam file',
@@ -347,6 +360,7 @@ export default function Home() {
   const [part2Score, setPart2Score] = useState(0)
   const [extra1Score, setExtra1Score] = useState(0)
   const [extra2Score, setExtra2Score] = useState(0)
+  const [extra3Score, setExtra3Score] = useState(0)
   const [showAnswer, setShowAnswer] = useState(false)
   const [answeredQuestions, setAnsweredQuestions] = useState<Set<string>>(new Set())
   const [isCorrect, setIsCorrect] = useState<boolean | null>(null)
@@ -378,16 +392,19 @@ export default function Home() {
                       currentScreen === 'part2' ? quizPart2 : 
                       currentScreen === 'extra1' ? quizExtraPart1 :
                       currentScreen === 'extra2' ? quizExtraPart2 :
+                      currentScreen === 'extra3' ? quizExtraPart3 :
                       allQuestions
   const totalQuestions = quizMode === 'all' ? allQuestions.length : 
                          quizMode === 'part1' ? quizPart1.length : 
                          quizMode === 'extra1' ? quizExtraPart1.length :
                          quizMode === 'extra2' ? quizExtraPart2.length :
+                         quizMode === 'extra3' ? quizExtraPart3.length :
                          quizPart2.length
   const totalScore = quizMode === 'all' ? part1Score + part2Score :
                      quizMode === 'part1' ? part1Score :
                      quizMode === 'extra1' ? extra1Score :
                      quizMode === 'extra2' ? extra2Score :
+                     quizMode === 'extra3' ? extra3Score :
                      part2Score
   const percentage = Math.round((totalScore / totalQuestions) * 100)
 
@@ -587,6 +604,14 @@ export default function Home() {
     }
   }
 
+  const handleRevealEssay = () => {
+    if (showAnswer) return
+    const questionKey = `${currentScreen}-${currentQuestion}`
+    setShowAnswer(true)
+    setAnsweredQuestions(prev => new Set(prev).add(questionKey))
+    setExtra3Score(prev => prev + 1)
+  }
+
   const handleNext = () => {
     if (currentQuestion < currentQuiz.length - 1) {
       setCurrentQuestion(prev => prev + 1)
@@ -631,6 +656,7 @@ export default function Home() {
     setPart2Score(0)
     setExtra1Score(0)
     setExtra2Score(0)
+    setExtra3Score(0)
     setAnsweredQuestions(new Set())
     setIsCorrect(null)
     setQuestionStartTime(Date.now())
@@ -649,8 +675,8 @@ export default function Home() {
     else gradeEmoji = '💪'
 
     const modeText = language === 'ar' 
-      ? (quizMode === 'all' ? 'كل الأسئلة' : quizMode === 'part1' ? 'الجزء الأول' : quizMode === 'extra1' ? t.modeExtra1 : quizMode === 'extra2' ? t.modeExtra2 : 'الجزء التاني')
-      : (quizMode === 'all' ? 'All Questions' : quizMode === 'part1' ? 'Part 1' : quizMode === 'extra1' ? t.modeExtra1 : quizMode === 'extra2' ? t.modeExtra2 : 'Part 2')
+      ? (quizMode === 'all' ? 'كل الأسئلة' : quizMode === 'part1' ? 'الجزء الأول' : quizMode === 'extra1' ? t.modeExtra1 : quizMode === 'extra2' ? t.modeExtra2 : quizMode === 'extra3' ? t.modeExtra3 : 'الجزء التاني')
+      : (quizMode === 'all' ? 'All Questions' : quizMode === 'part1' ? 'Part 1' : quizMode === 'extra1' ? t.modeExtra1 : quizMode === 'extra2' ? t.modeExtra2 : quizMode === 'extra3' ? t.modeExtra3 : 'Part 2')
 
     if (language === 'ar') {
       let text = `🎓 *نتيجة ${t.quizTitle}*\n\n` +
@@ -695,6 +721,7 @@ export default function Home() {
     setPart2Score(0)
     setExtra1Score(0)
     setExtra2Score(0)
+    setExtra3Score(0)
     setShowAnswer(false)
     setAnsweredQuestions(new Set())
     setIsCorrect(null)
@@ -1131,6 +1158,56 @@ export default function Home() {
                     </div>
                   </motion.div>
 
+                  {/* Essay File Card 5 */}
+                  <motion.div
+                    whileHover={{ scale: 1.01, y: -2 }}
+                    whileTap={{ scale: 0.99 }}
+                    className="cursor-pointer"
+                    onClick={() => handleStartQuiz('extra3')}
+                  >
+                    <div 
+                      className="p-4 rounded-2xl border-2 transition-all duration-300 relative overflow-hidden"
+                      style={{ 
+                        borderColor: colors.primary,
+                        background: `linear-gradient(135deg, ${colors.primary}08, ${colors.primary}15)`
+                      }}
+                    >
+                      <div className="relative z-10">
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="flex items-center gap-3">
+                            <div 
+                              className="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white text-lg shadow-lg"
+                              style={{ background: `linear-gradient(135deg, ${colors.primary}, ${colors.accent})` }}
+                            >
+                              5
+                            </div>
+                            <div>
+                              <h3 className="font-bold text-stone-800 text-lg">{t.extra3Title}</h3>
+                              <p className="text-xs text-stone-500">{t.extra3Desc}</p>
+                            </div>
+                          </div>
+                          <Badge 
+                            className="text-white font-bold px-3 py-1"
+                            style={{ background: colors.primary }}
+                          >
+                            {quizExtraPart3.length} {t.questions}
+                          </Badge>
+                        </div>
+                        
+                        <p className="text-sm text-stone-600 mb-3 flex items-center gap-2">
+                          <BookOpen className="w-4 h-4" style={{ color: colors.primary }} />
+                          {t.extra3Topics}
+                        </p>
+                        
+                        <div className="flex flex-wrap gap-2">
+                          <span className="text-xs px-2 py-1 rounded-full font-medium" style={{ background: `${colors.primary}15`, color: colors.primary }}>
+                            ✓ {t.essayType}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </motion.div>
+
                   {/* Comprehensive Exam Button */}
                   <motion.div
                     whileHover={{ scale: 1.02 }}
@@ -1514,7 +1591,7 @@ export default function Home() {
                   className="text-white px-3 py-1 text-xs font-semibold rounded-full shadow-md"
                   style={{ background: `linear-gradient(135deg, ${colors.accent}, ${colors.gold})` }}
                 >
-                  {quizMode === 'all' ? t.modeAll : quizMode === 'part1' ? t.modePart1 : quizMode === 'extra1' ? t.modeExtra1 : quizMode === 'extra2' ? t.modeExtra2 : t.modePart2}
+                  {quizMode === 'all' ? t.modeAll : quizMode === 'part1' ? t.modePart1 : quizMode === 'extra1' ? t.modeExtra1 : quizMode === 'extra2' ? t.modeExtra2 : quizMode === 'extra3' ? t.modeExtra3 : t.modePart2}
                 </Badge>
               </div>
               
@@ -1901,7 +1978,7 @@ export default function Home() {
               )}
 
               {/* Regular Answer Options */}
-              {currentQ.type !== 'fill-blank' && currentQ.type !== 'matching' && (
+              {currentQ.type !== 'fill-blank' && currentQ.type !== 'matching' && currentQ.type !== 'essay' && (
                 <div className="space-y-3">
                   {currentQ.options.map((option, index) => {
                     const isCorrectAnswer = index === currentQ.correctAnswer
@@ -1962,6 +2039,18 @@ export default function Home() {
                 </div>
               )}
 
+              {currentQ.type === 'essay' && !showAnswer && (
+                <div className="mt-6">
+                  <Button
+                    onClick={handleRevealEssay}
+                    className="w-full h-12 text-white font-semibold rounded-xl"
+                    style={{ background: `linear-gradient(135deg, ${colors.accent}, ${colors.gold})` }}
+                  >
+                    {t.showModelAnswer}
+                  </Button>
+                </div>
+              )}
+
               {/* Explanation */}
               <AnimatePresence>
                 {showAnswer && (
@@ -1974,11 +2063,12 @@ export default function Home() {
                   >
                     <div 
                       className={`p-4 rounded-2xl border-2 ${
-                        isCorrect 
-                          ? 'bg-emerald-50 border-emerald-200' 
+                        currentQ.type === 'essay' ? 'bg-stone-50 border-stone-200' : isCorrect
+                          ? 'bg-emerald-50 border-emerald-200'
                           : 'bg-rose-50 border-rose-200'
                       }`}
                     >
+                      {currentQ.type !== 'essay' && (
                       <div className="flex items-center gap-2 mb-2">
                         {isCorrect ? (
                           <CheckCircle2 className="w-5 h-5 text-emerald-600" />
@@ -1989,6 +2079,7 @@ export default function Home() {
                           {isCorrect ? t.correct : t.wrong}
                         </span>
                       </div>
+                      )}
                       <p className="text-stone-700">
                         <strong>{t.explanation}:</strong> {language === 'ar' ? currentQ.explanationAr : currentQ.explanation}
                       </p>
