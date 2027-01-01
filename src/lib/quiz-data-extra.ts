@@ -1313,6 +1313,28 @@ export const quizExtraPart1: Question[] = [
     explanation: "Model Answer: a. One sided process",
     explanationAr: "Model Answer: a. One sided process"
   },
+  {
+    id: 1120,
+    question: "Psychodynamic perspective in psychology is usually concerned with how:",
+    questionAr: "Psychodynamic perspective in psychology is usually concerned with how:",
+    type: 'multiple-choice',
+    options: ["The individual has the free will to change at any time in his life.", "Our behavior is determined by the unconscious mind and childhood experiences.", "Environmental factors affect observable behavior", "Biological factors have a significant influence on human behavior"],
+    optionsAr: ["The individual has the free will to change at any time in his life.", "Our behavior is determined by the unconscious mind and childhood experiences.", "Environmental factors affect observable behavior", "Biological factors have a significant influence on human behavior"],
+    correctAnswer: 1,
+    explanation: "Model Answer: b. Our behavior is determined by the unconscious mind and childhood experiences.",
+    explanationAr: "Model Answer: b. Our behavior is determined by the unconscious mind and childhood experiences."
+  },
+  {
+    id: 1121,
+    question: "The manufacture of adrenalin and noradrenalin is controlled by:",
+    questionAr: "The manufacture of adrenalin and noradrenalin is controlled by:",
+    type: 'multiple-choice',
+    options: ["Nervous system", "Endocrine system", "Circulatory system", "None of the above"],
+    optionsAr: ["Nervous system", "Endocrine system", "Circulatory system", "None of the above"],
+    correctAnswer: 0,
+    explanation: "Model Answer: a. Nervous system",
+    explanationAr: "Model Answer: a. Nervous system"
+  }
 ]
 
 export const quizExtraPart2: Question[] = [
