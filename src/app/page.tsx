@@ -86,6 +86,8 @@ const translations = {
     part1Topics: 'الإدراك، التعلم، الذاكرة، التحفيز، التوتر، الذكاء، التواصل',
     part2Topics: 'عبارات صح وغلط من محتوى المحاضرة',
     chooseExam: 'اختار نوع الامتحان',
+    orderNormal: 'بالترتيب',
+    orderRandom: 'عشوائي',
     comprehensiveExam: 'امتحان شامل',
     part1Title: 'الجزء الأول: اختيار من متعدد',
     part2Title: 'الجزء التاني: صح وغلط',
@@ -150,6 +152,8 @@ const translations = {
     part1Topics: 'Perception, Learning, Memory, Motivation, Stress, Intelligence, Communication',
     part2Topics: 'True/False statements from the lecture material',
     chooseExam: 'Choose Exam Type',
+    orderNormal: 'In order',
+    orderRandom: 'Random',
     comprehensiveExam: 'Comprehensive Exam',
     part1Title: 'Part 1: Multiple Choice',
     part2Title: 'Part 2: True / False',
@@ -368,6 +372,8 @@ export default function Home() {
   const [timeLeft, setTimeLeft] = useState(0)
   const [questionStartTime, setQuestionStartTime] = useState(Date.now())
   const [quizMode, setQuizMode] = useState<QuizMode>('all')
+  const [randomOrder, setRandomOrder] = useState(false)
+  const [questionOrder, setQuestionOrder] = useState<number[]>([])
   const [language, setLanguage] = useState<Language>('ar')
   const [quizStartTime, setQuizStartTime] = useState<number>(0)
   const [totalTimeSpent, setTotalTimeSpent] = useState<number>(0)
@@ -388,12 +394,17 @@ export default function Home() {
 
   const allQuestions = useMemo(() => [...quizPart1, ...quizPart2], [])
   
-  const currentQuiz = currentScreen === 'part1' ? quizPart1 : 
+  const baseQuiz = currentScreen === 'part1' ? quizPart1 : 
                       currentScreen === 'part2' ? quizPart2 : 
                       currentScreen === 'extra1' ? quizExtraPart1 :
                       currentScreen === 'extra2' ? quizExtraPart2 :
                       currentScreen === 'extra3' ? quizExtraPart3 :
                       allQuestions
+  const currentQuiz = useMemo(() => (
+    questionOrder.length > 0 && questionOrder.length === baseQuiz.length
+      ? questionOrder.map(i => baseQuiz[i])
+      : baseQuiz
+  ), [baseQuiz, questionOrder])
   const totalQuestions = quizMode === 'all' ? allQuestions.length : 
                          quizMode === 'part1' ? quizPart1.length : 
                          quizMode === 'extra1' ? quizExtraPart1.length :
@@ -445,7 +456,7 @@ export default function Home() {
         } else if (currentScreen === 'extra2') {
           setExtra2Score(prev => prev + 1)
         } else if (currentScreen === 'all') {
-        if (currentQuestion < quizPart1.length) {
+        if (quizPart1.includes(currentQuiz[currentQuestion])) {
           setPart1Score(prev => prev + 1)
         } else {
           setPart2Score(prev => prev + 1)
@@ -548,7 +559,7 @@ export default function Home() {
         } else if (currentScreen === 'extra2') {
           setExtra2Score(prev => prev + 1)
         } else if (currentScreen === 'all') {
-          if (currentQuestion < quizPart1.length) {
+          if (quizPart1.includes(currentQuiz[currentQuestion])) {
             setPart1Score(prev => prev + 1)
           } else {
             setPart2Score(prev => prev + 1)
@@ -590,7 +601,7 @@ export default function Home() {
         } else if (currentScreen === 'extra2') {
           setExtra2Score(prev => prev + 1)
         } else if (currentScreen === 'all') {
-          if (currentQuestion < quizPart1.length) {
+          if (quizPart1.includes(currentQuiz[currentQuestion])) {
             setPart1Score(prev => prev + 1)
           } else {
             setPart2Score(prev => prev + 1)
@@ -648,6 +659,8 @@ export default function Home() {
     setQuizMode(mode)
     setCurrentScreen(mode === 'all' ? 'all' : mode)
     setCurrentQuestion(0)
+    const modeList = mode === 'all' ? allQuestions : mode === 'part1' ? quizPart1 : mode === 'part2' ? quizPart2 : mode === 'extra1' ? quizExtraPart1 : mode === 'extra2' ? quizExtraPart2 : quizExtraPart3
+    setQuestionOrder(randomOrder ? shuffleArray(Array.from({ length: modeList.length }, (_, i) => i)) : [])
     setSelectedAnswers({})
     setMatchingSelections({})
     setFillBlankAnswers({})
@@ -714,6 +727,7 @@ export default function Home() {
   const handleRestart = () => {
     setCurrentScreen('cover')
     setCurrentQuestion(0)
+    setQuestionOrder([])
     setSelectedAnswers({})
     setMatchingSelections({})
     setFillBlankAnswers({})
@@ -947,6 +961,25 @@ export default function Home() {
                 <motion.div variants={scaleIn} className="space-y-4">
                   <div className="text-center mb-2">
                     <p className="text-stone-700 font-semibold text-lg">{t.chooseExam}</p>
+                  </div>
+
+                  <div className="flex justify-center gap-2">
+                    <Button
+                      onClick={() => setRandomOrder(false)}
+                      variant="outline"
+                      className="h-10 px-5 rounded-xl font-semibold border-2"
+                      style={{ borderColor: colors.accent, color: colors.accent, background: !randomOrder ? `${colors.accent}25` : 'transparent' }}
+                    >
+                      {t.orderNormal}
+                    </Button>
+                    <Button
+                      onClick={() => setRandomOrder(true)}
+                      variant="outline"
+                      className="h-10 px-5 rounded-xl font-semibold border-2"
+                      style={{ borderColor: colors.accent, color: colors.accent, background: randomOrder ? `${colors.accent}25` : 'transparent' }}
+                    >
+                      {t.orderRandom}
+                    </Button>
                   </div>
 
                   {/* Part 1 Card */}
